@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { buildAlertMessage } from "@/lib/alerts";
 import { fail, isYmd, str, type ActionResult } from "@/lib/action-result";
 import { loadAll } from "@/lib/data";
+import { readEmergencyContacts } from "@/lib/emergency";
 import { pushLineMessage } from "@/lib/line";
 import { getRepo, newId, newPortalToken } from "@/lib/repo";
 import { runOcr, type OcrResult } from "@/lib/gemini";
@@ -42,14 +43,15 @@ export async function saveDriver(_prev: ActionResult, form: FormData): Promise<A
     if (licenseExpiry && !isYmd(licenseExpiry)) {
       return { ok: false, message: "免許有効期限の形式が不正です" };
     }
+    const emergency = readEmergencyContacts(form, { requirePrimary: false });
+    if (!emergency.ok) return emergency;
     const fields = {
       name,
       type,
       status,
       phone: str(form, "phone"),
       email: str(form, "email"),
-      emergency_contact_name: str(form, "emergency_contact_name"),
-      emergency_contact_phone: str(form, "emergency_contact_phone"),
+      ...emergency.fields,
       line_user_id: str(form, "line_user_id"),
       license_expiry: licenseExpiry,
       license_number: str(form, "license_number").replace(/[^0-9]/g, ""),

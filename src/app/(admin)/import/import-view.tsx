@@ -32,7 +32,8 @@ const ACTION_LABEL = {
 
 const FIELD_LABEL: Record<string, string> = {
   name: "氏名", type: "区分", status: "ステータス", phone: "電話", email: "メール",
-  emergency_contact_name: "緊急連絡先", emergency_contact_phone: "緊急連絡先電話", line_user_id: "LINE",
+  emergency_contact_name: "緊急連絡先", emergency_contact_phone: "緊急連絡先電話",
+  emergency_contact2_name: "緊急連絡先2", emergency_contact2_phone: "緊急連絡先2電話", line_user_id: "LINE",
   license_expiry: "免許期限", license_number: "免許番号", license_class: "免許種類", license_conditions: "条件",
   plate: "ナンバー", car_type: "車種", usage_type: "利用区分", current_driver_id: "担当", inspection_expiry: "車検",
   insurance_expiry: "自賠責", current_mileage: "走行距離", last_oil_mileage: "オイル交換時",

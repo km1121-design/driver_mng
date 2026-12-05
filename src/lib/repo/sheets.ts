@@ -12,6 +12,8 @@ export const COLUMNS: { [K in TableName]: (keyof Tables[K] & string)[] } = {
     "email",
     "emergency_contact_name",
     "emergency_contact_phone",
+    "emergency_contact2_name",
+    "emergency_contact2_phone",
     "line_user_id",
     "license_expiry",
     "license_number",
@@ -126,7 +128,8 @@ async function ensureSheet(table: TableName) {
   const head = await googleFetch(
     `${API}/${spreadsheetId()}/values/${encodeURIComponent(`${table}!1:1`)}`,
   ).then((r) => r.json() as Promise<{ values?: string[][] }>);
-  if (!head.values?.[0]?.length) {
+  const current = head.values?.[0] ?? [];
+  if (!current.length) {
     await googleFetch(
       `${API}/${spreadsheetId()}/values/${encodeURIComponent(`${table}!A1`)}?valueInputOption=RAW`,
       {
@@ -135,6 +138,21 @@ async function ensureSheet(table: TableName) {
         body: JSON.stringify({ values: [COLUMNS[table]] }),
       },
     );
+  } else {
+    // 後から追加した列 (例: 2人目の緊急連絡先) が既存のシートにない場合は、右端に見出しを足す。
+    // 見出しがない列には書き込まれない (toRow はシートの見出しを基準にする) ため。
+    const missing = COLUMNS[table].filter((c) => !current.includes(c));
+    if (missing.length) {
+      const start = colLetter(current.length + 1);
+      await googleFetch(
+        `${API}/${spreadsheetId()}/values/${encodeURIComponent(`${table}!${start}1`)}?valueInputOption=RAW`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ values: [missing] }),
+        },
+      );
+    }
   }
   ensured.add(table);
 }

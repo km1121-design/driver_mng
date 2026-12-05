@@ -79,6 +79,8 @@ const DRIVER_HEADERS: Record<string, string[]> = {
   email: ["email", "メール", "メールアドレス", "mail"],
   emergency_contact_name: ["emergencycontactname", "緊急連絡先", "緊急連絡先氏名", "緊急連絡先名前", "緊急連絡先続柄"],
   emergency_contact_phone: ["emergencycontactphone", "緊急連絡先電話", "緊急連絡先電話番号", "緊急連絡先tel"],
+  emergency_contact2_name: ["emergencycontact2name", "緊急連絡先2", "緊急連絡先2氏名", "第2緊急連絡先", "緊急連絡先2続柄"],
+  emergency_contact2_phone: ["emergencycontact2phone", "緊急連絡先2電話", "緊急連絡先2電話番号", "第2緊急連絡先電話番号", "緊急連絡先2tel"],
   line_user_id: ["lineuserid", "lineid", "lineユーザーid", "userid", "ユーザーid", "line"],
   license_expiry: ["licenseexpiry", "免許有効期限", "免許期限", "免許証有効期限", "免許証期限", "有効期限"],
   license_number: ["licensenumber", "免許証番号", "免許番号"],
@@ -230,7 +232,7 @@ function planDriver(raw: Record<string, string>, row: PlannedRow, drivers: Drive
     if (v) f.status = v;
     else row.warnings.push(`ステータス「${raw.status}」を判別できないため${target ? "変更しません" : "稼働中にします"}`);
   }
-  for (const k of ["phone", "email", "emergency_contact_name", "emergency_contact_phone", "license_class", "license_conditions"]) {
+  for (const k of ["phone", "email", "emergency_contact_name", "emergency_contact_phone", "emergency_contact2_name", "emergency_contact2_phone", "license_class", "license_conditions"]) {
     if (raw[k]) f[k] = raw[k].normalize("NFKC").trim();
   }
   if (raw.license_number) {

@@ -18,6 +18,8 @@ export type PortalDriver = Pick<
   | "email"
   | "emergency_contact_name"
   | "emergency_contact_phone"
+  | "emergency_contact2_name"
+  | "emergency_contact2_phone"
   | "license_expiry"
   | "license_number"
   | "license_class"

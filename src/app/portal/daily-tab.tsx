@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { useActionFeedback } from "@/components/toast";
 import { THRESHOLDS } from "@/lib/config";
 import { daysSince } from "@/lib/date";
+import { keepInput } from "@/lib/form";
 import { submitDailyReport } from "./actions";
 import { PhotoPicker } from "./photo-picker";
 import { StickySubmit, type PortalVehicle } from "./portal-app";
@@ -60,7 +61,7 @@ function DailyForm({
   return (
     <form
       id="daily-form"
-      action={(fd) => {
+      onSubmit={keepInput((fd) => {
         const mileage = Number(String(fd.get("mileage")).replaceAll(",", ""));
         if (mileage - vehicle.current_mileage > 5000) {
           if (!confirm(`前回から ${(mileage - vehicle.current_mileage).toLocaleString()}km 増えています。この値で正しいですか？`)) return;
@@ -68,7 +69,7 @@ function DailyForm({
         }
         if (photo) fd.set("oil_photo", photo);
         action(fd);
-      }}
+      })}
       className="space-y-4"
     >
       <input type="hidden" name="token" value={token} />

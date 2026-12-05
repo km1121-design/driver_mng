@@ -51,6 +51,8 @@ export async function commitImport(
           email: "",
           emergency_contact_name: "",
           emergency_contact_phone: "",
+          emergency_contact2_name: "",
+          emergency_contact2_phone: "",
           line_user_id: "",
           license_expiry: "",
           license_number: "",

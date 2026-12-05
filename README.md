@@ -69,7 +69,7 @@ npm run dev
    （サービスアカウントはマイドライブに保存容量を持たないため共有ドライブが必須です）
    - サービスアカウントは組織外のアカウント扱いです。追加できない場合は、Workspace 管理コンソールの「共有ドライブの設定」で組織外メンバーの追加を許可するか、対象の共有ドライブだけ許可してください
 4. `DATA_SOURCE=sheets` と `ADMIN_PASSWORD` を設定してデプロイ
-   - シート (`drivers`, `vehicles`, `daily_reports`, `documents`, `defect_reports`, `alert_logs`) とヘッダー行は初回アクセス時に自動作成されます
+   - シート (`drivers`, `vehicles`, `daily_reports`, `documents`, `defect_reports`, `alert_logs`) とヘッダー行は初回アクセス時に自動作成されます。後から列が増えた場合も、既存のシートの右端に見出しが自動で追加されます
 5. `GEMINI_API_KEY` を設定（未設定時は OCR がデモ値を返します）
 6. LINE 公式アカウントで Messaging API を有効にし、`LINE_CHANNEL_ACCESS_TOKEN` を設定（既存のアカウントをそのまま使えます）
 7. リッチメニューから開けるよう LIFF を設定（下記「LINE リッチメニューとの連携」）
@@ -111,7 +111,7 @@ gcloud run deploy fleet-manager \
 
 | シート | 列 |
 | --- | --- |
-| drivers | id, name, type, status, phone, email, ★emergency_contact_name, ★emergency_contact_phone, line_user_id, ★license_expiry, ★license_number, ★license_class, ★license_conditions, ★portal_token |
+| drivers | id, name, type, status, phone, email, ★emergency_contact_name, ★emergency_contact_phone, ★emergency_contact2_name, ★emergency_contact2_phone, line_user_id, ★license_expiry, ★license_number, ★license_class, ★license_conditions, ★portal_token |
 | vehicles | id, plate, car_type, usage_type, current_driver_id, status, inspection_expiry, ★insurance_expiry, current_mileage, last_oil_mileage |
 | daily_reports | id, date, driver_id, vehicle_id, mileage, is_oil_changed, ★tire_ok, ★lights_brakes_ok, photo_url |
 | documents | id, date, driver_id, ★vehicle_id, doc_type, file_url, parsed_expiry_date, ★uploaded_by |

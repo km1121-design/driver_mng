@@ -13,6 +13,9 @@ export type Driver = {
   email: string;
   emergency_contact_name: string;
   emergency_contact_phone: string;
+  /** 2人目の緊急連絡先 (任意) */
+  emergency_contact2_name: string;
+  emergency_contact2_phone: string;
   line_user_id: string;
   /** 運転免許証の有効期限 (YYYY-MM-DD) */
   license_expiry: string;

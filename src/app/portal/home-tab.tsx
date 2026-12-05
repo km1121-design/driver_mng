@@ -1,11 +1,11 @@
 "use client";
 
-import { CheckCircle2, ChevronRight, Droplet, FileText, Gauge, IdCard, Wrench } from "lucide-react";
+import { CheckCircle2, ChevronRight, Contact, Droplet, FileText, Gauge, IdCard, Wrench } from "lucide-react";
 import type { MileageStatus } from "@/lib/alerts";
 import { formatDateTime } from "@/lib/date";
 import type { DriverTodo, TodoTarget } from "@/lib/todos";
 
-const ICON = { license: IdCard, vehicle: FileText, oil: Droplet, mileage: Gauge };
+const ICON = { license: IdCard, vehicle: FileText, oil: Droplet, mileage: Gauge, contact: Contact };
 
 const TONE = {
   red: { card: "border-red-200 bg-red-50", badge: "bg-red-600 text-white", detail: "text-red-700", button: "bg-red-600" },

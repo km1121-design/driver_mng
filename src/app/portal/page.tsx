@@ -45,6 +45,8 @@ export default async function PortalPage({ searchParams }: PageProps<"/portal">)
           email: driver.email,
           emergency_contact_name: driver.emergency_contact_name,
           emergency_contact_phone: driver.emergency_contact_phone,
+          emergency_contact2_name: driver.emergency_contact2_name,
+          emergency_contact2_phone: driver.emergency_contact2_phone,
           license_expiry: driver.license_expiry,
           license_number: driver.license_number,
           license_class: driver.license_class,

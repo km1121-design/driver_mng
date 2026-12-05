@@ -3,6 +3,7 @@
 import { AlertTriangle, Phone, Plus, Send, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useActionFeedback } from "@/components/toast";
+import { keepInput } from "@/lib/form";
 import { compressImage } from "@/lib/image";
 import { submitDefect } from "./actions";
 import { StickySubmit, type PortalVehicle } from "./portal-app";
@@ -55,10 +56,10 @@ function DefectForm({
   return (
     <form
       id="defect-form"
-      action={(fd) => {
+      onSubmit={keepInput((fd) => {
         photos.forEach((p) => fd.append("photos", p.file));
         action(fd);
-      }}
+      })}
       className="space-y-4"
     >
       <input type="hidden" name="token" value={token} />

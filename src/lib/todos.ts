@@ -4,11 +4,11 @@ import type { DailyReport, Driver, Vehicle } from "./types";
 
 // ドライバー画面の「今やること」。アラート判定 (alerts.ts) と同じ基準で、本人向けの言葉にする。
 
-export type TodoTarget = { tab: "daily" | "docs"; doc?: "license" | "vehicle" };
+export type TodoTarget = { tab: "daily" | "docs"; doc?: "license" | "vehicle" | "contact" };
 
 export type DriverTodo = {
   key: string;
-  icon: "license" | "vehicle" | "oil" | "mileage";
+  icon: "license" | "vehicle" | "oil" | "mileage" | "contact";
   title: string;
   detail: string;
   /** red: 期限切れ・締め切り超過など急ぎ / amber: 近い / blue: 通常 */
@@ -90,6 +90,18 @@ export function driverTodos(input: {
         target: { tab: "daily" },
       });
     }
+  }
+
+  if (!driver.emergency_contact_name || !driver.emergency_contact_phone) {
+    todos.push({
+      key: `emergency:${driver.id}`,
+      icon: "contact",
+      title: "緊急連絡先の登録",
+      detail: "事故やけがのときに連絡する方を登録してください",
+      tone: "amber",
+      cta: "緊急連絡先を登録する",
+      target: { tab: "docs", doc: "contact" },
+    });
   }
 
   const rank = { red: 0, amber: 1, blue: 2 };

@@ -4,6 +4,7 @@ import { ArrowLeft, Bot, ChevronRight, CloudUpload, Contact, FileText, IdCard, I
 import { useActionState, useState } from "react";
 import { ExpiryDate } from "@/components/badges";
 import { useActionFeedback, useToast } from "@/components/toast";
+import { keepInput } from "@/lib/form";
 import type { DocType } from "@/lib/types";
 import { submitDocuments, updateContact } from "./actions";
 import { PhotoPicker } from "./photo-picker";
@@ -39,7 +40,7 @@ export function DocsTab({
     const items = [
       { id: "license" as const, icon: IdCard, color: "bg-blue-50 text-blue-600", title: "運転免許証", sub: "更新時の提出 (AI自動読取)", expiry: driver.license_expiry },
       { id: "vehicle" as const, icon: FileText, color: "bg-green-50 text-green-600", title: "車検・自賠責関連書類", sub: "車検証・記録事項・自賠責", expiry: vehicle?.inspection_expiry, hidden: !vehicle },
-      { id: "contact" as const, icon: Contact, color: "bg-slate-100 text-slate-600", title: "本人の連絡先・緊急連絡先", sub: "入社時や変更時の登録" },
+      { id: "contact" as const, icon: Contact, color: driver.emergency_contact_phone ? "bg-slate-100 text-slate-600" : "bg-red-50 text-red-600", title: "本人の連絡先・緊急連絡先", sub: driver.emergency_contact_phone ? "変わったときに更新" : "緊急連絡先が未登録です" },
     ];
     return (
       <div className="space-y-3">
@@ -183,11 +184,11 @@ function LicenseForm({ token, driver, onDone }: { token: string; driver: PortalD
   return (
     <form
       id="license-form"
-      action={(fd) => {
+      onSubmit={keepInput((fd) => {
         if (front) fd.set("license_front", front);
         if (back) fd.set("license_back", back);
         action(fd);
-      }}
+      })}
       className="space-y-4"
     >
       <input type="hidden" name="token" value={token} />
@@ -261,10 +262,10 @@ function VehicleDocsForm({ token, onDone }: { token: string; onDone: () => void 
   return (
     <form
       id="vehicle-docs-form"
-      action={(fd) => {
+      onSubmit={keepInput((fd) => {
         for (const [k, f] of Object.entries(files)) if (f) fd.set(k, f);
         action(fd);
-      }}
+      })}
       className="space-y-4"
     >
       <input type="hidden" name="token" value={token} />
@@ -308,7 +309,7 @@ function ContactForm({ token, driver, onDone }: { token: string; driver: PortalD
   const [state, action, pending] = useActionState(updateContact, null);
   useActionFeedback(state, onDone);
   return (
-    <form id="contact-form" action={action} className="space-y-4">
+    <form id="contact-form" onSubmit={keepInput(action)} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       <section className="card space-y-4 p-5">
         <h3 className="border-b border-slate-100 pb-2 text-sm font-bold">本人の連絡先</h3>
@@ -321,17 +322,38 @@ function ContactForm({ token, driver, onDone }: { token: string; driver: PortalD
           <input type="email" name="email" defaultValue={driver.email} placeholder="example@mail.com" className="field text-base" />
         </div>
       </section>
-      <section className="card space-y-4 p-5">
-        <h3 className="border-b border-red-100 pb-2 text-sm font-bold text-red-600">緊急連絡先</h3>
-        <div>
-          <label className="field-label">氏名 (続柄)</label>
-          <input name="emergency_contact_name" defaultValue={driver.emergency_contact_name} placeholder="例: 佐藤 花子 (妻)" className="field text-base" />
-        </div>
-        <div>
-          <label className="field-label">電話番号</label>
-          <input type="tel" name="emergency_contact_phone" defaultValue={driver.emergency_contact_phone} placeholder="090-0000-0000" className="field text-base" />
-        </div>
-      </section>
+      {([
+        ["", "緊急連絡先（1人目）", "例: 佐藤 花子 (妻)", true],
+        ["2", "緊急連絡先（2人目・任意）", "例: 佐藤 一郎 (父)", false],
+      ] as const).map(([n, title, example, required]) => (
+        <section key={title} className="card space-y-4 p-5">
+          <h3 className="border-b border-red-100 pb-2 text-sm font-bold text-red-600">{title}</h3>
+          <div>
+            <label className="field-label">氏名 (続柄){required && " *"}</label>
+            <input
+              name={`emergency_contact${n}_name`}
+              required={required}
+              defaultValue={driver[`emergency_contact${n}_name`]}
+              placeholder={example}
+              className="field text-base"
+            />
+          </div>
+          <div>
+            <label className="field-label">電話番号{required && " *"}</label>
+            <input
+              type="tel"
+              name={`emergency_contact${n}_phone`}
+              required={required}
+              defaultValue={driver[`emergency_contact${n}_phone`]}
+              placeholder="090-0000-0000"
+              className="field text-base"
+            />
+          </div>
+        </section>
+      ))}
+      <p className="px-1 text-[11px] leading-relaxed text-slate-500">
+        事故やけがのときに、会社からご家族などへ連絡するために使います。つながりやすい方を1人目にしてください。
+      </p>
       <StickySubmit form="contact-form" tone="dark" disabled={pending}>
         <CloudUpload className="size-4" /> {pending ? "送信中..." : "この内容で登録する"}
       </StickySubmit>

@@ -19,6 +19,7 @@ import {
   type Vehicle,
   type VehicleStatus,
 } from "@/lib/types";
+import { keepInput } from "@/lib/form";
 import { adminOcr, adminUploadVehicleDoc, saveVehicle } from "../actions";
 
 export function VehiclesView({
@@ -179,7 +180,7 @@ function VehicleModal({
         </button>
       }
     >
-      <form id="vehicle-form" action={action} className="space-y-4">
+      <form id="vehicle-form" onSubmit={keepInput(action)} className="space-y-4">
         <input type="hidden" name="id" value={v?.id ?? ""} />
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -305,10 +306,10 @@ function AdminDocUpload({ vehicle }: { vehicle: Vehicle }) {
 
   return (
     <form
-      action={(fd) => {
+      onSubmit={keepInput((fd) => {
         if (file) fd.set("file", file);
         action(fd);
-      }}
+      })}
       className="mt-5 border-t border-slate-100 pt-5"
     >
       <p className="mb-1 flex items-center gap-1.5 text-sm font-bold text-slate-800">

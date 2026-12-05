@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, ExternalLink, FileUp, IdCard, Pencil, Plus, RefreshCw, Search } from "lucide-react";
+import { Copy, ExternalLink, FileUp, IdCard, Pencil, Phone, Plus, RefreshCw, Search } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { DriverStatusBadge, DriverTypeBadge, ExpiryDate } from "@/components/badges";
@@ -8,6 +8,7 @@ import { Modal } from "@/components/modal";
 import { PageHeader } from "@/components/page-header";
 import { useActionFeedback, useToast } from "@/components/toast";
 import { formatDateTime } from "@/lib/date";
+import { emergencyContacts } from "@/lib/emergency";
 import {
   DRIVER_STATUS_LABEL,
   DRIVER_TYPE_LABEL,
@@ -15,6 +16,7 @@ import {
   type DriverStatus,
   type Vehicle,
 } from "@/lib/types";
+import { keepInput } from "@/lib/form";
 import { regeneratePortalToken, saveDriver } from "../actions";
 
 /** ドライバーごとの最新の免許証画像 (表・裏) */
@@ -42,6 +44,29 @@ function LicenseSummary({ d }: { d: Driver }) {
       )}
       {d.license_number && <p className="font-mono text-[11px] text-slate-400">No. {d.license_number}</p>}
     </div>
+  );
+}
+
+/** 緊急連絡先へワンタップで電話する (事故のときに一覧からすぐかけられるように) */
+function EmergencyCall({ d }: { d: Driver }) {
+  const contacts = emergencyContacts(d);
+  if (contacts.length === 0) {
+    return <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-600">緊急連絡先なし</span>;
+  }
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {contacts.map((c) => (
+        <a
+          key={c.phone}
+          href={`tel:${c.phone}`}
+          onClick={(e) => e.stopPropagation()}
+          title={`${c.name} に電話する`}
+          className="flex items-center gap-1 rounded-full border border-red-200 bg-white px-2 py-0.5 text-[11px] font-bold text-red-700 hover:bg-red-50"
+        >
+          <Phone className="size-3" /> {c.name}
+        </a>
+      ))}
+    </span>
   );
 }
 
@@ -147,6 +172,7 @@ export function DriversView({
                 <td className="p-4">
                   <p className="flex items-center gap-1.5 font-bold text-slate-800">{d.name} <LineBadge linked={Boolean(d.line_user_id)} /></p>
                   <p className="text-xs text-slate-500">{d.phone || "電話番号未登録"}</p>
+                  <div className="mt-1.5"><EmergencyCall d={d} /></div>
                 </td>
                 <td className="p-4"><DriverTypeBadge type={d.type} /></td>
                 <td className="p-4"><DriverStatusBadge status={d.status} /></td>
@@ -190,6 +216,10 @@ export function DriversView({
                   <ExpiryDate ymd={d.license_expiry} />
                 </div>
               </button>
+              <div className="flex items-center justify-between gap-3 px-4 pb-4 text-xs">
+                <span className="shrink-0 text-slate-500">緊急連絡先</span>
+                <EmergencyCall d={d} />
+              </div>
             </li>
           ))}
         </ul>
@@ -245,7 +275,7 @@ function DriverModal({
         </button>
       }
     >
-      <form id="driver-form" action={action} className="space-y-4">
+      <form id="driver-form" onSubmit={keepInput(action)} className="space-y-4">
         <input type="hidden" name="id" value={d?.id ?? ""} />
         <div>
           <label className="field-label">氏名 *</label>
@@ -318,10 +348,27 @@ function DriverModal({
           <input type="tel" name="phone" defaultValue={d?.phone} placeholder="電話番号" className="field mb-2" />
           <input type="email" name="email" defaultValue={d?.email} placeholder="メールアドレス" className="field" />
         </div>
-        <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-          <label className="field-label !text-red-700">緊急連絡先</label>
-          <input name="emergency_contact_name" defaultValue={d?.emergency_contact_name} placeholder="氏名 (続柄)" className="field mb-2 bg-white" />
-          <input type="tel" name="emergency_contact_phone" defaultValue={d?.emergency_contact_phone} placeholder="電話番号" className="field bg-white" />
+        <div className="space-y-3 rounded-xl border border-red-100 bg-red-50 p-4">
+          {([
+            ["", "緊急連絡先（1人目）"],
+            ["2", "緊急連絡先（2人目・任意）"],
+          ] as const).map(([n, title]) => {
+            const phone = d?.[`emergency_contact${n}_phone`];
+            return (
+              <div key={title}>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="field-label !mb-0 !text-red-700">{title}</label>
+                  {phone && (
+                    <a href={`tel:${phone}`} className="flex items-center gap-1 text-xs font-bold text-red-700 hover:underline">
+                      <Phone className="size-3" /> 電話する
+                    </a>
+                  )}
+                </div>
+                <input name={`emergency_contact${n}_name`} defaultValue={d?.[`emergency_contact${n}_name`]} placeholder="氏名 (続柄)" className="field mb-2 bg-white" />
+                <input type="tel" name={`emergency_contact${n}_phone`} defaultValue={phone} placeholder="電話番号" className="field bg-white" />
+              </div>
+            );
+          })}
         </div>
         <div>
           <label className="field-label">LINE ユーザーID</label>

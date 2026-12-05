@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { fail, isYmd, str, type ActionResult } from "@/lib/action-result";
 import { APP_BASE_URL } from "@/lib/config";
 import { resolvePortal } from "@/lib/data";
+import { readEmergencyContacts } from "@/lib/emergency";
 import { notifyAdmin } from "@/lib/line";
 import { getRepo, newId } from "@/lib/repo";
 import { saveFile } from "@/lib/storage";
@@ -162,11 +163,12 @@ export async function updateContact(_prev: ActionResult, form: FormData): Promis
     const { driver } = await auth(form);
     const phone = str(form, "phone");
     if (!phone) return { ok: false, message: "携帯電話番号を入力してください" };
+    const emergency = readEmergencyContacts(form, { requirePrimary: true });
+    if (!emergency.ok) return emergency;
     await getRepo().update("drivers", driver.id, {
       phone,
       email: str(form, "email"),
-      emergency_contact_name: str(form, "emergency_contact_name"),
-      emergency_contact_phone: str(form, "emergency_contact_phone"),
+      ...emergency.fields,
     });
     revalidatePath("/", "layout");
     return { ok: true, message: "連絡先を更新しました" };
